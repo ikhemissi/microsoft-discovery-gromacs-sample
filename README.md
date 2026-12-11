@@ -12,7 +12,7 @@
 
 </div>
 
-![Architecture: this repository provisions Discovery with Terraform and deploys a GROMACS tool, a Bookshelf knowledge base and a researcher agent with azd](docs/architecture.svg)
+![Architecture: this repository provisions Discovery with Terraform and deploys a GROMACS tool, a report tool, a Bookshelf knowledge base and a researcher agent with azd](docs/architecture.svg)
 
 ## What it shows
 
