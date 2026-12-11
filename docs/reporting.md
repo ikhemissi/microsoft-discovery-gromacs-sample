@@ -142,6 +142,8 @@ that name files differently override the patterns under `gromacs.files`.
 Trajectory analyses such as RMSD stay in the simulation tool; the report reads
 their outputs and doesn't recompute them.
 
+![Energy terms of the lysozyme smoke run read from the EDR files, across the NVT, NPT and production stages](screenshots/report-energy.png)
+
 ## Data checks
 
 The engine reports problems instead of hiding them. For example, `gmx gyrate`

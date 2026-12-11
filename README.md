@@ -2,13 +2,13 @@
 
 # Molecular dynamics on Microsoft Discovery, deployed with Terraform and azd
 
-**Provision a complete Microsoft Discovery environment, then run an educational lysozyme-in-water simulation with a GROMACS tool, a research agent and a Bookshelf knowledge base.**
+**Provision a complete Microsoft Discovery environment, then run an educational lysozyme-in-water simulation with a GROMACS tool, a research agent and a Bookshelf knowledge base, then share the results as HTML and PDF reports.**
 
 [![IaC: Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?style=flat-square&logo=terraform)](infra)
 [![Deploy: azd](https://img.shields.io/badge/deploy-azd-0078D4?style=flat-square)](azure.yaml)
 [![azd extension: Discovery](https://img.shields.io/badge/azd%20extension-Discovery%200.5.0-555555?style=flat-square)](https://github.com/ikhemissi/azd-microsoft-discovery)
 
-[**Quick start**](#quick-start) · [**Documentation**](#documentation) · [**Tests**](#tests) · [**Clean up**](#clean-up)
+[**Quick start**](#quick-start) · [**Reports**](#7-render-a-report) · [**Documentation**](#documentation) · [**Tests**](#tests) · [**Clean up**](#clean-up)
 
 </div>
 
@@ -190,9 +190,35 @@ took 42 minutes:
 See [the results](docs/experiment.md#results) and [Run in Discovery](docs/run-in-discovery.md)
 for what to check afterwards and for troubleshooting.
 
-To share the results, attach the `lysozyme-report-v1` asset and ask the agent
-to render a report of the run. It analyses the run, writes the findings and
-builds `report.pdf` and `report.html`; see [Reports](docs/reporting.md).
+### 7. Render a report
+
+The [experiment-report tool](docs/reporting.md) turns a run into a single-file
+`report.html` and a `report.pdf` for scientists. In the conversation that ran
+the simulation, attach the `lysozyme-report-v1` asset (the report profile) and
+ask:
+
+> Render a report of this run with the attached report profile.
+
+The agent asks for confirmation twice: once to analyse the run (checksums,
+metrics, charts), then once to build the report with its findings. The tool
+computes every number; the agent's findings can only refer to those values, so
+they can't misquote them. Reports open with the run outcome and any problems
+found in the outputs:
+
+![The report summary: run verified with 13 checksums, run details, and two problems found in the radius-of-gyration file](docs/screenshots/report-summary.png)
+
+The findings come next, followed by the charts and metrics:
+
+![The report's findings, with values filled in by the tool, and the backbone RMSD chart with its metrics](docs/screenshots/report-findings.png)
+
+GROMACS outputs are read natively: stage parameters from the MDP files,
+performance from the logs, and energy terms from the EDR files:
+
+![Potential energy, temperature, pressure and density across the NVT, NPT and production stages](docs/screenshots/report-energy.png)
+
+The tool is generic: other experiments reuse it with their own report profile,
+and the [render-experiment-report skill](skills/render-experiment-report/SKILL.md)
+drives it from the Discovery app. See [Reports](docs/reporting.md).
 
 ## Documentation
 
