@@ -439,6 +439,8 @@ run "simulation_protocol_storage" {
       azapi_resource.protocol_container.body.properties.publicAccess == "None" &&
       azapi_resource.protocol_asset.name == "lysozyme-protocol-v1" &&
       azapi_resource.protocol_asset.body.properties.path == "simulation-protocols/experiments/lysozyme-water/v1/" &&
+      azapi_resource.report_profile_asset.name == "lysozyme-report-v1" &&
+      azapi_resource.report_profile_asset.body.properties.path == "simulation-protocols/experiments/lysozyme-water-report/v1/" &&
       azurerm_role_assignment.protocol_uploader.principal_id == "00000000-0000-0000-0000-000000000002" &&
       endswith(azurerm_role_assignment.protocol_uploader.role_definition_id, "/ba92f5b4-2d11-453d-a403-e96b0029c9fe")
     )

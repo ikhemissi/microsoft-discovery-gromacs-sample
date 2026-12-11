@@ -1,0 +1,17 @@
+schemaVersion: 1
+experiment: fixture-csv
+title: Bench signal fixture
+run:
+  status: {file: status.txt, expect: done}
+  checksums: [SHA256SUMS]
+  provenance: [run-info.txt]
+series:
+  - id: signal
+    file: signal.csv
+    metrics: [initial, final, mean, drift]
+tables:
+  - id: samples
+    file: samples.tsv
+    caption: Samples in this run.
+limits: |
+  Synthetic data used to test the report engine.

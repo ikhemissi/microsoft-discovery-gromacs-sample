@@ -88,6 +88,11 @@ output "DISCOVERY_PROTOCOL_ASSET_ID" {
   value       = azapi_resource.protocol_asset.id
 }
 
+output "DISCOVERY_REPORT_PROFILE_ASSET_ID" {
+  description = "Discovery storage asset for the lysozyme-in-water report profile v1."
+  value       = azapi_resource.report_profile_asset.id
+}
+
 output "DISCOVERY_MANAGED_IDENTITY_ID" {
   description = "User-assigned managed identity used by Discovery."
   value       = azurerm_user_assigned_identity.discovery.id

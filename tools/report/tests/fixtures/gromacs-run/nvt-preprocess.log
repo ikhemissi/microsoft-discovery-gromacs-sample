@@ -1,0 +1,71 @@
+              :-) GROMACS - gmx grompp, 2025.2-Debian_2025.2_1 (-:
+
+Executable:   /usr/bin/gmx
+Data prefix:  /usr
+Working dir:  /output/run
+Command line:
+  gmx grompp -f nvt.mdp -c em.gro -r em.gro -p topol.top -o nvt.tpr -po nvt-effective.mdp
+
+
+NOTE 1 [file nvt.mdp]:
+  Setting nstcalcenergy (100) equal to nstenergy (50)
+
+Generating 1-4 interactions: fudge = 0.5
+
+NOTE 2 [file unknown]:
+  You are using constraints on all bonds, whereas the forcefield has been
+  parametrized only with constraints involving hydrogen atoms. We suggest
+  using constraints = h-bonds instead, this will also improve performance.
+
+Number of degrees of freedom in T-Coupling group System is 47903.00
+
+NOTE 3 [file nvt.mdp]:
+  Removing center of mass motion in the presence of position restraints
+  might cause artifacts. When you are using position restraints to
+  equilibrate a macro-molecule, the artifacts are usually negligible.
+
+
+There were 3 NOTEs
+
+GROMACS reminds you: "I came up with the new convergence method, it's called a deadline driven convergence. My simulation is converged when it hits the deadline." (Tanadet Pipatpolkai)
+
+Setting the LD random seed to -578337
+
+Generated 330891 of the 330891 non-bonded parameter combinations
+
+Generated 330891 of the 330891 1-4 parameter combinations
+
+Excluding 3 bonded neighbours molecule type 'Protein_chain_A'
+
+turning all bonds into constraints...
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+turning all bonds into constraints...
+
+Excluding 1 bonded neighbours molecule type 'CL'
+
+turning all bonds into constraints...
+
+Velocities were taken from a Maxwell distribution at 300 K
+Analysing residue names:
+There are:   129    Protein residues
+There are:  7331      Water residues
+There are:     8        Ion residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.447 nm between atom 1156 and 1405
+
+Determining Verlet buffer for a tolerance of 0.005 kJ/mol/ps at 300 K
+
+Calculated rlist for 1x1 atom pair-list as 1.099 nm, buffer size 0.099 nm
+
+Set rlist, assuming 4x4 atom pair-list, to 1.029 nm, buffer size 0.029 nm
+
+Note that mdrun will redetermine rlist based on the actual pair-list setup
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.117 0.117 0.117
+
+Estimate for the relative computational load of the PME mesh part: 0.19
+
+This run will generate roughly 4 Mb of data

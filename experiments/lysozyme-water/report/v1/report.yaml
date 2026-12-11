@@ -1,0 +1,43 @@
+# Report profile for the lysozyme-in-water protocol. It is data, reviewed and
+# versioned like the protocol: the experiment-report tool reads it, the agent
+# never edits it. GROMACS stages, parameters and energy terms come from the
+# built-in gromacs-md base profile.
+schemaVersion: 1
+extends: gromacs-md
+experiment: lysozyme-water
+title: Lysozyme in water, GROMACS baseline
+description: >-
+  Hen egg-white lysozyme (PDB 1AKI, chain A) in SPC/E water with OPLS-AA
+  protein parameters: minimization, NVT and NPT equilibration with position
+  restraints, then unrestrained production.
+run:
+  status: {file: run-status.txt, expect: completed}
+  checksums: [run-SHA256SUMS]
+  provenance: [run-provenance.txt, provenance.txt]
+  required: [md.gro, md.tpr, md.xtc, backbone-rmsd.xvg, radius-of-gyration.xvg]
+gromacs:
+  stages: [em, nvt, npt, md]
+series:
+  - id: rmsd
+    file: backbone-rmsd.xvg
+    title: Backbone RMSD during production
+    caption: Backbone RMSD after a least-squares fit to the backbone, from backbone-rmsd.xvg.
+    metrics: [initial, final, mean, max, mean_last_50pct, drift]
+  - id: rg
+    file: radius-of-gyration.xvg
+    title: Radius of gyration during production
+    columns: [Rg]
+    metrics: [initial, final, mean, std, drift]
+knowledgeBase: lysozyme-water-research
+limits: |
+  This is an educational baseline, not a validated formulation study. The
+  smoke profile shortens each dynamics stage to 2 ps: it demonstrates the
+  software path, not equilibration, convergence, protein protection or
+  formulation efficacy. Do not infer equilibration from a short RMSD plateau,
+  and do not apply acceptance thresholds that the protocol does not define.
+references:
+  - "Pechlaner M, van Gunsteren WF, Hansen N, Smith LJ. Molecular dynamics simulation or structure refinement of proteins: are solvent molecules required? A case study using hen lysozyme. Eur Biophys J. 2022;51(3):265-282. https://doi.org/10.1007/s00249-022-01593-1"
+  - "Phan-Xuan T, et al. The role of water in the reversibility of thermal denaturation of lysozyme in solid and liquid states. Biochem Biophys Rep. 2021;28:101184. https://doi.org/10.1016/j.bbrep.2021.101184"
+  - "Wang K, Long S, Tian P. Hierarchical Conformational Analysis of Native Lysozyme Based on Sub-Millisecond Molecular Dynamics Simulations. PLoS ONE. 2015;10(6):e0129846. https://doi.org/10.1371/journal.pone.0129846"
+  - "Wu H, Ghaani MR, Nandi PK, English NJ. Investigation of Dipolar Response of the Hydrated Hen-Egg White Lysozyme Complex under Externally Applied Electric Fields. J Phys Chem B. 2022;126(4):858-868. https://doi.org/10.1021/acs.jpcb.1c07096"
+  - "Zein HF, Alam I, Asanithi P, Sutthibutpong T. Molecular dynamics study on the effects of charged amino acid distribution under low pH condition to the unfolding of hen egg white lysozyme and formation of beta strands. PLoS ONE. 2022;17(3):e0249742. https://doi.org/10.1371/journal.pone.0249742"

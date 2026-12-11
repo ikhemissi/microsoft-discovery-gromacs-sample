@@ -34,6 +34,12 @@ discovery:
         namespace: lysozyme-water
         version: v1
         storageAssetResourceId: ${DISCOVERY_PROTOCOL_ASSET_ID}
+      lysozyme-water-report-profile:
+        source: protocols
+        directory: ./experiments/lysozyme-water/report/v1
+        namespace: lysozyme-water-report
+        version: v1
+        storageAssetResourceId: ${DISCOVERY_REPORT_PROFILE_ASSET_ID}
 services:
   simulation:
     host: discovery.tool
@@ -50,10 +56,25 @@ services:
       image:
         mode: build
         infraNode: worker
+  report:
+    host: discovery.tool
+    project: ./tools/report
+    language: docker
+    docker:
+      path: ./Dockerfile
+      context: .
+      target: discovery
+      platform: linux/amd64
+      registry: ${AZURE_CONTAINER_REGISTRY_ENDPOINT}
+    config:
+      definition: ./tool.yaml
+      image:
+        mode: build
+        infraNode: worker
   researcher:
     host: discovery.agent
     project: ./agents/lysozyme-water-gromacs
-    uses: [simulation, research]
+    uses: [simulation, report, research]
     config:
       definition: ./agent.yaml
       model:
@@ -61,6 +82,9 @@ services:
       bindings:
         gromacsToolId:
           service: simulation
+          output: resourceId
+        reportToolId:
+          service: report
           output: resourceId
       knowledgeBases:
         - service: research
