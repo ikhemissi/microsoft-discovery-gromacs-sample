@@ -9,6 +9,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 
 from experiment_report.readers.series import Column, Series  # noqa: E402
 
@@ -74,12 +75,14 @@ def staged_chart(stages: list[tuple[str, Series]], terms: list[str], title: str,
     offset = 0.0
     boundaries = []
     unit = stages[0][1].x_unit
+    # One colour per stage across all panels, even where a stage lacks a term (NVT has no density).
+    colours = {stage: f"C{index}" for index, (stage, _) in enumerate(stages)}
     for stage, series in stages:
         times = [offset + t - series.x[0] for t in series.x]
         by_name = {column.name: column for column in series.columns}
         for index, term in enumerate(present):
             if term in by_name:
-                axes[index][0].plot(times, by_name[term].values, linewidth=1.1, label=stage)
+                axes[index][0].plot(times, by_name[term].values, linewidth=1.1, label=stage, color=colours[stage])
         boundaries.append((offset, stage))
         offset = times[-1] if times else offset
     for index, term in enumerate(present):
@@ -88,7 +91,8 @@ def staged_chart(stages: list[tuple[str, Series]], terms: list[str], title: str,
         axis.set_ylabel(axis_label(term, column_unit))
         for start, _ in boundaries[1:]:
             axis.axvline(start, color="grey", linestyle="--", linewidth=0.8)
-    axes[0][0].legend(frameon=False, ncols=len(stages), fontsize=8)
+    handles = [Line2D([], [], color=colour, linewidth=1.1, label=stage) for stage, colour in colours.items()]
+    axes[0][0].legend(handles=handles, frameon=False, ncols=len(stages), fontsize=8)
     for axis in axes[-columns:]:
         axis[0].set_xlabel(axis_label("Time across stages", unit))
         axis[0].xaxis.set_tick_params(labelbottom=True)

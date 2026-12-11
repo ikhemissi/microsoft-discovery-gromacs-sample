@@ -149,4 +149,5 @@ their outputs and doesn't recompute them.
 The engine reports problems instead of hiding them. For example, `gmx gyrate`
 writes times with three decimals, so with `-tu ns` the frames of a 2 ps run
 share three time values. The report flags the series and doesn't compute a
-drift from it.
+drift from it. The runner now writes RMSD and radius of gyration in ps, so new
+runs avoid this; reports of older runs still show the warning.

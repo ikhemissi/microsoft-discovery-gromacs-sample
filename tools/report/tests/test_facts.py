@@ -59,3 +59,15 @@ def test_non_gromacs_experiment(csv_run, tmp_path):
     assert facts["values"]["signal.signal.final"]["unit"] == "mV"
     assert facts["values"]["signal.signal.drift"]["unit"] == "mV/s"
     assert facts["tables"]["samples"]["rows"][1] == ["B", "treated", "1"]
+
+
+def test_energy_chart_keeps_one_colour_per_stage(gromacs_run, tmp_path, monkeypatch):
+    from experiment_report import charts
+
+    figures = {}
+    monkeypatch.setattr(charts, "_save", lambda figure, path: figures.setdefault(path.stem, figure))
+    run_analysis(gromacs_run, tmp_path)
+    density = next(axis for axis in figures["energy"].axes if axis.get_ylabel().startswith("Density"))
+    # NVT has no density, so NPT and md must keep their own colours rather than shift to NVT's.
+    assert [(line.get_label(), line.get_color()) for line in density.get_lines() if not line.get_linestyle() == "--"] == [
+        ("npt", "C1"), ("md", "C2")]

@@ -140,7 +140,7 @@ run support scientific convergence or formulation-performance claims.
 | `run-provenance.txt` | Records profile, acceleration, seed and threads; copied/effective parameter files record actual step counts. |
 | `protocol-summary.tsv` | Per stage: integrator, time step, steps, duration, temperature, pressure coupling and restraints, as executed. |
 | `preparation.log`, stage logs | Molecular assignments, preprocessing messages, minimization convergence and simulation diagnostics. |
-| `backbone-rmsd.xvg` | Change in the protein backbone relative to the production starting structure, after alignment; time in ns, distance in nm. |
+| `backbone-rmsd.xvg` | Change in the protein backbone relative to the production starting structure, after alignment; time in ps, distance in nm. |
 | `radius-of-gyration.xvg` | How spread out the protein is; use the file's axis labels and units. |
 | `thermodynamics.xvg` | Production temperature, pressure, density and potential energy. Read column legends and units. |
 | `md.xtc`, `centered.xtc`, `md.tpr`, `md.gro` | Raw/centered trajectories and matching simulation/final structures. |

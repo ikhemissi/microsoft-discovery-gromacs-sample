@@ -14,6 +14,7 @@ from pathlib import Path
 from experiment_report import __version__, metrics
 from experiment_report.facts import CHARTS, FACTS
 from experiment_report.findings import format_number, format_unit, format_value, substitute
+from experiment_report.findings import read as read_findings
 
 _SPECIAL = re.compile(r"([\\`*_{}\[\]<>#|$@~^!])")
 _LINK = re.compile(r"https?://[^\s<>\"]+[^\s<>\".,;)]")
@@ -249,7 +250,8 @@ def quarto_version(quarto: str) -> str:
 def build(analysis: Path, output: Path, findings: Path | None = None, quarto: str = "quarto") -> dict:
     analysis, output = Path(analysis), Path(output)
     facts = json.loads((analysis / FACTS).read_text())
-    findings_text = substitute(Path(findings).read_text(), facts["values"]) if findings else None
+    raw_findings = read_findings(findings) if findings else None
+    findings_text = substitute(raw_findings, facts["values"]) if findings else None
     version = quarto_version(quarto)
 
     if output.resolve() != analysis.resolve():
@@ -258,7 +260,7 @@ def build(analysis: Path, output: Path, findings: Path | None = None, quarto: st
         if (analysis / CHARTS).is_dir():
             shutil.copytree(analysis / CHARTS, output / CHARTS)
     if findings:
-        shutil.copy2(findings, output / "findings.md")
+        (output / "findings.md").write_text(raw_findings)
     (output / "report.qmd").write_text(Document(facts, findings_text).render())
 
     environment = {**os.environ, "QUARTO_PRINT_STACK": "true"}

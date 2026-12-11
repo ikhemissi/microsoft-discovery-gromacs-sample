@@ -47,3 +47,16 @@ def test_number_formatting():
     assert format_number(-404145.69) == "-404,146"
     assert format_number(0.0005054) == "5.054 × 10⁻⁴"
     assert format_number(50000) == "50,000"
+
+
+def test_gzip_findings_are_read_as_text(tmp_path):
+    import gzip
+
+    from experiment_report.findings import read
+
+    path = tmp_path / "findings.md"
+    path.write_bytes(gzip.compress("RMSD ends at [[ rmsd.final ]].".encode()))
+    assert read(path) == "RMSD ends at [[ rmsd.final ]]."
+    path.write_bytes(b"\xff\xfe\x00")
+    with pytest.raises(FindingsError, match="not UTF-8"):
+        read(path)

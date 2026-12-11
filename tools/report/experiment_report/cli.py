@@ -10,6 +10,7 @@ from pathlib import Path
 from experiment_report import __version__, profile
 from experiment_report.facts import analyse
 from experiment_report.findings import FindingsError, check
+from experiment_report.findings import read as read_findings
 from experiment_report.render import build, values_table
 
 VALUES = "values.md"
@@ -34,7 +35,7 @@ def _render(arguments) -> dict:
 
 def _check_findings(arguments) -> dict:
     values = json.loads((Path(arguments.analysis) / "facts.json").read_text())["values"]
-    problems = check(Path(arguments.findings).read_text(), values)
+    problems = check(read_findings(arguments.findings), values)
     if problems:
         raise FindingsError(problems)
     return {"findings": str(arguments.findings), "ok": True}

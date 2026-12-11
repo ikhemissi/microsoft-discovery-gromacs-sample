@@ -7,7 +7,9 @@ change the document's settings are rejected.
 
 from __future__ import annotations
 
+import gzip
 import re
+from pathlib import Path
 
 PLACEHOLDER = re.compile(r"\[\[\s*([A-Za-z0-9_.]+)\s*\]\]")
 _FORBIDDEN = [
@@ -30,6 +32,17 @@ class FindingsError(ValueError):
     def __init__(self, problems: list[str]) -> None:
         super().__init__("Findings rejected:\n" + "\n".join(f"  - {problem}" for problem in problems))
         self.problems = problems
+
+
+def read(path) -> str:
+    """Reads UTF-8 findings, also when gzip-compressed (Discovery's documented inline-file encoding)."""
+    data = Path(path).read_bytes()
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise FindingsError([f"{path} is not UTF-8 text or gzip-compressed UTF-8 text"]) from error
 
 
 def format_unit(unit: str | None) -> str:
