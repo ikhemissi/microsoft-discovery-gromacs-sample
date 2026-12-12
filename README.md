@@ -243,7 +243,10 @@ terraform -chdir=infra test
 bash tools/gromacs/test.sh experiments/lysozyme-water/v1   # runner safeguards, mocked GROMACS
 uv run --project tools/report pytest                        # report engine (rendering tests need Quarto)
 bash tools/report/test.sh                                   # all report tests in the tool image, offline
+uv run --no-project --with pytest --with-requirements scripts/requirements.txt python -m pytest -q scripts/test_deploy_discovery.py
 ```
+
+Continuous integration: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs these checks on every pull request and push to `main`, without Azure credentials.
 
 After provisioning, `azd discovery plan --output json` compares the
 configuration with the deployed environment.
