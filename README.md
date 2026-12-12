@@ -203,8 +203,8 @@ The agent asks for confirmation twice: once to analyse the run (checksums,
 metrics, charts), then once to build the report with its findings. The tool
 computes every number; the agent's findings can only refer to those values, so
 they can't misquote them. Reports open with the run outcome and any problems
-found in the outputs. These screenshots come from a report rendered in Discovery
-for the full 100 ps run:
+found in the outputs. These screenshots come from the report of the full 100 ps
+run that the agent ran in Discovery:
 
 ![The report summary of the full run: run verified with 13 checksums, GROMACS version, stages and 300 ps of simulated time](docs/screenshots/report-summary.png)
 
