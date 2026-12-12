@@ -2,17 +2,17 @@
 
 # Molecular dynamics on Microsoft Discovery, deployed with Terraform and azd
 
-**Provision a complete Microsoft Discovery environment, then run an educational lysozyme-in-water simulation with a GROMACS tool, a research agent and a Bookshelf knowledge base.**
+**Provision a complete Microsoft Discovery environment, then run an educational lysozyme-in-water simulation with a GROMACS tool, a research agent and a Bookshelf knowledge base, then share the results as HTML and PDF reports.**
 
 [![IaC: Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?style=flat-square&logo=terraform)](infra)
 [![Deploy: azd](https://img.shields.io/badge/deploy-azd-0078D4?style=flat-square)](azure.yaml)
 [![azd extension: Discovery](https://img.shields.io/badge/azd%20extension-Discovery%200.5.0-555555?style=flat-square)](https://github.com/ikhemissi/azd-microsoft-discovery)
 
-[**Quick start**](#quick-start) · [**Documentation**](#documentation) · [**Tests**](#tests) · [**Clean up**](#clean-up)
+[**Quick start**](#quick-start) · [**Reports**](#7-render-a-report) · [**Documentation**](#documentation) · [**Tests**](#tests) · [**Clean up**](#clean-up)
 
 </div>
 
-![Architecture: this repository provisions Discovery with Terraform and deploys a GROMACS tool, a Bookshelf knowledge base and a researcher agent with azd](docs/architecture.svg)
+![Architecture: this repository provisions Discovery with Terraform and deploys a GROMACS tool, a report tool, a Bookshelf knowledge base and a researcher agent with azd](docs/architecture.svg)
 
 ## What it shows
 
@@ -27,6 +27,7 @@ network to the agent:
 | **Storage assets** | A versioned [simulation protocol](experiments/lysozyme-water/README.md) (hand-written MDP files and structure) attached to conversations and mounted into the tool |
 | **Bookshelf** | Knowledge base indexed from five open-access lysozyme papers in [knowledge/](knowledge/lysozyme-water) |
 | **Agent** | A researcher agent that previews and runs the attached protocol with the GROMACS tool, and cites the knowledge base |
+| **Reports** | A reusable [experiment-report](docs/reporting.md) tool that turns a run into a single-file HTML report and a PDF, driven by a versioned report profile, plus a [Discovery app skill](skills/render-experiment-report/SKILL.md) |
 
 The [experiment](docs/experiment.md) is an educational baseline, not a validated formulation study.
 Deployment uses the community [azd Discovery extension](https://github.com/ikhemissi/azd-microsoft-discovery),
@@ -35,10 +36,12 @@ and Terraform state lives in Blob Storage with Entra authentication (no keys or 
 | Path | Contents |
 | --- | --- |
 | [infra/](infra) | Terraform for all Azure and Discovery infrastructure |
-| [azure.yaml](azure.yaml) | azd services: `simulation` (tool), `research` (knowledge base), `researcher` (agent), and the datasets to upload |
+| [azure.yaml](azure.yaml) | azd services: `simulation` and `report` (tools), `research` (knowledge base), `researcher` (agent), and the datasets to upload |
 | [tools/gromacs/](tools/gromacs) | Tool images (CPU and GPU), the runner and its tests |
-| [experiments/](experiments/lysozyme-water) | Versioned simulation protocols: MDP files, structure and checksums |
+| [tools/report/](tools/report) | Report tool: generic engine with native GROMACS readers, its image and tests |
+| [experiments/](experiments/lysozyme-water) | Versioned simulation protocols (MDP files, structure and checksums) and report profiles |
 | [agents/](agents) | Researcher agent definition |
+| [skills/](skills) | Copilot skill to render reports from the Discovery app |
 | [knowledge/](knowledge/lysozyme-water) | Research papers, [sources and licenses](knowledge/lysozyme-water/sources.txt) |
 | [docs/](docs) | Experiment, Discovery workflow and configuration guides |
 | [scripts/](scripts) | Legacy deployment script, kept for reference only |
@@ -48,7 +51,7 @@ and Terraform state lives in Blob Storage with Entra authentication (no keys or 
 ### 1. Prerequisites
 
 - Complete the [official Discovery prerequisites](https://learn.microsoft.com/azure/microsoft-discovery/quickstart-infrastructure-portal#prerequisites): access, roles, provider registration and regional quota, including [Bookshelf quota](https://learn.microsoft.com/azure/microsoft-discovery/how-to-index-bookshelf-knowledgebase#prerequisites).
-- Install [azd](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) ≥ 1.35, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.5 (≥ 1.11 for tests) and Docker or Podman.
+- Install [azd](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) ≥ 1.35, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.5 (tests checked with 1.15 and 1.17) and Docker or Podman.
 - Run commands in Bash from the repository root.
 
 ### 2. Configure the environment
@@ -127,8 +130,9 @@ The agent can only attach the knowledge base once it is indexed, so on a new
 environment deploy in this order:
 
 ```bash
-# Tool and knowledge base
+# Tools and knowledge base
 azd deploy simulation
+azd deploy report
 azd discovery data upload lysozyme-water --dry-run
 azd discovery data upload lysozyme-water --confirm
 azd deploy research
@@ -144,6 +148,10 @@ azd deploy researcher
 # Simulation protocol, attached to conversations that run simulations
 azd discovery data upload lysozyme-water-protocol --dry-run
 azd discovery data upload lysozyme-water-protocol --confirm
+
+# Report profile, attached to conversations that render reports
+azd discovery data upload lysozyme-water-report-profile --dry-run
+azd discovery data upload lysozyme-water-report-profile --confirm
 ```
 
 After the first indexing, `azd deploy --all` (or `azd up`) redeploys everything.
@@ -182,6 +190,37 @@ took 42 minutes:
 See [the results](docs/experiment.md#results) and [Run in Discovery](docs/run-in-discovery.md)
 for what to check afterwards and for troubleshooting.
 
+### 7. Render a report
+
+The [experiment-report tool](docs/reporting.md) turns a run into a single-file
+`report.html` and a `report.pdf` for scientists. In the conversation that ran
+the simulation, attach the `lysozyme-report-v1` asset (the report profile) and
+ask:
+
+> Render a report of this run with the attached report profile.
+
+The agent asks for confirmation twice: once to analyse the run (checksums,
+metrics, charts), then once to build the report with its findings. The tool
+computes every number; the agent's findings can only refer to those values, so
+they can't misquote them. Reports open with the run outcome and any problems
+found in the outputs. These screenshots come from the report of the full 100 ps
+run that the agent ran in Discovery:
+
+![The report summary of the full run: run verified with 13 checksums, GROMACS version, stages and 300 ps of simulated time](docs/screenshots/report-summary.png)
+
+The findings come next, followed by the charts and metrics:
+
+![The report's findings, with values filled in by the tool, and the backbone RMSD chart with its metrics](docs/screenshots/report-findings.png)
+
+GROMACS outputs are read natively: stage parameters from the MDP files,
+performance from the logs, and energy terms from the EDR files:
+
+![Potential energy, temperature, pressure and density across the NVT, NPT and production stages](docs/screenshots/report-energy.png)
+
+The tool is generic: other experiments reuse it with their own report profile,
+and the [render-experiment-report skill](skills/render-experiment-report/SKILL.md)
+drives it from the Discovery app. See [Reports](docs/reporting.md).
+
 ## Documentation
 
 | Guide | Read it to |
@@ -190,6 +229,7 @@ for what to check afterwards and for troubleshooting.
 | [Simulation protocols](experiments/lysozyme-water/README.md) | See how the MDP files are written, reviewed and versioned, and publish a new version |
 | [GROMACS tool](tools/gromacs/README.md) | Build the images, run locally on CPU or GPU, read the outputs, and see what was validated |
 | [Run in Discovery](docs/run-in-discovery.md) | Understand the deployed tool and agent, run a simulation and troubleshoot |
+| [Reports](docs/reporting.md) | Render a run as HTML and PDF, write a report profile for another experiment, and render locally |
 | [Configuration](docs/configuration.md) | Change regions, VM sizes, node counts and permissions |
 
 ## Tests
@@ -202,7 +242,12 @@ terraform -chdir=infra fmt -check -recursive
 terraform -chdir=infra validate
 terraform -chdir=infra test
 bash tools/gromacs/test.sh experiments/lysozyme-water/v1   # runner safeguards, mocked GROMACS
+uv run --project tools/report pytest                        # report engine (rendering tests need Quarto)
+bash tools/report/test.sh                                   # all report tests in the tool image, offline
+uv run --no-project --with pytest --with-requirements scripts/requirements.txt python -m pytest -q scripts/test_deploy_discovery.py
 ```
+
+Continuous integration: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs these checks on every pull request and push to `main`, without Azure credentials.
 
 After provisioning, `azd discovery plan --output json` compares the
 configuration with the deployed environment.

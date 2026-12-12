@@ -191,9 +191,9 @@ run() {
 	printf 'Protein\nSystem\n' | "$gmx" trjconv -s md.tpr -f md.xtc \
 		-o centered.xtc -pbc mol -center > analysis.log 2>&1
 	printf 'Backbone\nBackbone\n' | "$gmx" rms -s md.tpr -f centered.xtc \
-		-o backbone-rmsd.xvg -tu ns >> analysis.log 2>&1
+		-o backbone-rmsd.xvg -tu ps >> analysis.log 2>&1
 	"$gmx" gyrate -s md.tpr -f centered.xtc -sel 'group Protein' \
-		-o radius-of-gyration.xvg -tu ns >> analysis.log 2>&1
+		-o radius-of-gyration.xvg -tu ps >> analysis.log 2>&1
 	printf 'Temperature\nPressure\nDensity\nPotential\n0\n' | "$gmx" energy \
 		-f md.edr -o thermodynamics.xvg >> analysis.log 2>&1
 	"$gmx" check -f md.xtc > trajectory-check.log 2>&1

@@ -1,0 +1,44 @@
+name: experiment-report
+description: Renders the outputs of a completed experiment run as a single-file HTML report and a PDF, as declared by a versioned report profile. Native GROMACS support; computes every number itself.
+version: 0.1.0
+category: Data Analysis
+license: MIT
+infra:
+  - name: worker
+    infra_type: container
+    image:
+      acr: "{name}.azurecr.io/experiment-report:discovery"
+    compute:
+      min_resources:
+        cpu: 1
+        ram: "2Gi"
+        gpu: 0
+        storage: "0Gi"
+      max_resources:
+        cpu: 2
+        ram: "2Gi"
+        gpu: 0
+        storage: "0Gi"
+      infiniband: false
+      recommended_sku:
+        - Standard_D4s_v6
+      pool_type: static
+      pool_size: 1
+code_environments:
+  - language: python3
+    command: "python3 \"/{{scriptName}}\" > {{output_directory}}/logs.out 2>&1; exit_code=$?; tail -n 100 {{output_directory}}/logs.out; exit $exit_code"
+    description: |
+      Run only the packaged experiment-report command via subprocess.run with an argument list and check=True.
+      Mount the completed run's output directory at /input/run and the report profile directory at /input/profile, read-only.
+      Two steps, two tool calls:
+        1. experiment-report analyse --run /input/run --profile /input/profile/report.yaml --output /output/NEW_NAME
+           writes facts.json, values.md (every placeholder with its value) and charts/.
+        2. Mount step 1's output directory at /input/analysis, write the findings Markdown to /tmp/findings.md, then:
+           experiment-report build --analysis /input/analysis --output /output/NEW_NAME --findings /tmp/findings.md
+           writes report.html, report.pdf, report-provenance.txt and report-SHA256SUMS.
+      experiment-report render --run ... --profile ... --output ... [--findings FILE] does both in one call.
+      Findings may only state numbers through [[ key ]] placeholders listed in values.md; the build rejects other
+      decimals, quantities with units, raw HTML, images, code blocks and Quarto shortcodes.
+      Write to a new output directory every time; the command refuses existing directories.
+      On failure, stop and return the error; never edit the profile, the run outputs or the findings rules.
+    infra_node: worker

@@ -34,6 +34,8 @@ using this sample's runner instead of the upstream `gromacs_utils` library. It:
 - writes each attempt to a new output directory and never retries automatically;
 - reports success only with a completed runner status, passing output checksums
   and the expected result files;
+- renders reports of runs with the [report tool](reporting.md), stating numbers
+  only through computed values;
 - cites the knowledge base for scientific context.
 
 azd resolves the two placeholders at deployment:
@@ -42,9 +44,11 @@ azd resolves the two placeholders at deployment:
 | --- | --- |
 | `{{CHAT-MODEL}}` | The chat model deployment, from `DISCOVERY_CHAT_MODEL_DEPLOYMENT_NAME` |
 | `{{gromacsToolId}}` | Resource ID of the registered `lysozyme-water-cpu` tool |
+| `{{reportToolId}}` | Resource ID of the registered `experiment-report` tool |
 
-The agent binds one tool. The GPU tool needs the GPU image and a GPU node pool,
-which this deployment doesn't create.
+The agent binds two tools: the CPU simulation tool and the
+[report tool](reporting.md). The GPU tool needs the GPU image and a GPU node
+pool, which this deployment doesn't create.
 
 ## Knowledge base
 
@@ -97,6 +101,17 @@ searches it to put results in context and cites the papers it uses.
 Outputs land in the project's `discoveryoutputs` container. To run another
 protocol version, [publish it](../experiments/lysozyme-water/README.md#publishing-a-new-version)
 and attach the new asset; the tool and agent don't change.
+
+## Render a report
+
+Attach the `lysozyme-report-v1` asset to the conversation and ask the agent to
+render a report of the run. It runs the [experiment-report tool](reporting.md)
+twice, with a confirmation each time: once to analyse the run, once to build
+`report.html` and `report.pdf` with its findings. Upload the profile first:
+
+```bash
+azd discovery data upload lysozyme-water-report-profile --confirm
+```
 
 ## Troubleshooting
 

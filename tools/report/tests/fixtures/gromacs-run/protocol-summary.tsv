@@ -1,0 +1,5 @@
+stage	integrator	dt_ps	nsteps	duration_ps	ref_t_K	pcoupl	ref_p_bar	position_restraints
+em	steep	-	50000	-				no
+nvt	md	0.002	1000	2	300	no		yes
+npt	md	0.002	1000	2	300	C-rescale	1.0	yes
+md	md	0.002	1000	2	300	C-rescale	1.0	no

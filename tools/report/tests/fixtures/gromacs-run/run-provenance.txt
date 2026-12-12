@@ -1,0 +1,7 @@
+profile=smoke
+seed=20261008
+threads=2
+acceleration=cpu
+force_field=oplsaa
+water_model=spce
+started_utc=2026-11-13T08:37:04Z
