@@ -33,7 +33,7 @@ flowchart LR
 5. **Integrity and provenance**, **Limits**, **References** and **About this
    report** (engine version, profile checksum).
 
-![Findings and the backbone RMSD chart in the PDF report of the lysozyme smoke run](screenshots/report-findings.png)
+![Findings and the backbone RMSD chart in the PDF report of the full 100 ps lysozyme run](screenshots/report-findings.png)
 
 ## Render a report in Discovery Studio
 
@@ -142,7 +142,7 @@ that name files differently override the patterns under `gromacs.files`.
 Trajectory analyses such as RMSD stay in the simulation tool; the report reads
 their outputs and doesn't recompute them.
 
-![Energy terms of the lysozyme smoke run read from the EDR files, across the NVT, NPT and production stages](screenshots/report-energy.png)
+![Energy terms of the full lysozyme run read from the EDR files, across the NVT, NPT and production stages](screenshots/report-energy.png)
 
 ## Data checks
 
