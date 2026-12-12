@@ -14,6 +14,8 @@ resource "azapi_resource" "data_storage" {
       allowSharedKeyAccess     = false
       minimumTlsVersion        = "TLS1_2"
       supportsHttpsTrafficOnly = true
+      # Explicit, so azd provision restores access if something outside Terraform disables it.
+      publicNetworkAccess = "Enabled"
       networkAcls = {
         defaultAction = "Allow"
         bypass        = "AzureServices"
