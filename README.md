@@ -51,7 +51,7 @@ and Terraform state lives in Blob Storage with Entra authentication (no keys or 
 ### 1. Prerequisites
 
 - Complete the [official Discovery prerequisites](https://learn.microsoft.com/azure/microsoft-discovery/quickstart-infrastructure-portal#prerequisites): access, roles, provider registration and regional quota, including [Bookshelf quota](https://learn.microsoft.com/azure/microsoft-discovery/how-to-index-bookshelf-knowledgebase#prerequisites).
-- Install [azd](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) ≥ 1.35, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.5 (≥ 1.11 for tests) and Docker or Podman.
+- Install [azd](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) ≥ 1.35, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.5 (tests checked with 1.15 and 1.17) and Docker or Podman.
 - Run commands in Bash from the repository root.
 
 ### 2. Configure the environment

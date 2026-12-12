@@ -4,6 +4,12 @@ mock_provider "azurerm" {
       object_id = "00000000-0000-0000-0000-000000000002"
     }
   }
+  # azurerm 5.x validates role assignment principal IDs as UUIDs; random mock strings fail on a clean init.
+  mock_resource "azurerm_user_assigned_identity" {
+    defaults = {
+      principal_id = "00000000-0000-0000-0000-000000000003"
+    }
+  }
 }
 mock_provider "azapi" {}
 
