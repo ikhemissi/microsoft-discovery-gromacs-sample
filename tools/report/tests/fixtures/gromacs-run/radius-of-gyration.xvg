@@ -1,0 +1,48 @@
+# This file was created Fri Nov 13 08:39:44 2026
+# Created by:
+#              :-) GROMACS - gmx gyrate, 2025.2-Debian_2025.2_1 (-:
+# 
+# Executable:   /usr/bin/gmx
+# Data prefix:  /usr
+# Working dir:  /output/run
+# Command line:
+#   gmx gyrate -s md.tpr -f centered.xtc -sel 'group Protein' -o radius-of-gyration.xvg -tu ns
+# gmx gyrate is part of G R O M A C S:
+#
+# GRoups of Organic Molecules in ACtion for Science
+#
+@    title "Radius of gyration (total and around axes)"
+@    xaxis  label "Time (ns)"
+@    yaxis  label "Radius (nm)"
+@TYPE xy
+@ view 0.15, 0.15, 0.75, 0.85
+@ legend on
+@ legend box on
+@ legend loctype view
+@ legend 0.78, 0.8
+@ legend length 2
+@ s0 legend "Rg"
+@ s1 legend "Rg/sX/N"
+@ s2 legend "Rg/sY/N"
+@ s3 legend "Rg/sZ/N"
+      0.000 1.404217 1.203149 1.027154 1.200432
+      0.000 1.405923 1.204166 1.029282 1.201581
+      0.000 1.408303 1.206100 1.031614 1.203217
+      0.000 1.410793 1.208708 1.033701 1.204641
+      0.000 1.413409 1.211129 1.036453 1.205979
+      0.001 1.413710 1.211851 1.037232 1.205287
+      0.001 1.413390 1.212300 1.036578 1.204650
+      0.001 1.413566 1.212805 1.036024 1.205030
+      0.001 1.412527 1.212399 1.034693 1.204143
+      0.001 1.412585 1.212427 1.035181 1.203834
+      0.001 1.411509 1.211133 1.034834 1.202908
+      0.001 1.410600 1.210995 1.033389 1.202159
+      0.001 1.410784 1.211253 1.032725 1.202900
+      0.001 1.411817 1.212272 1.032974 1.204082
+      0.001 1.413504 1.214069 1.033400 1.205864
+      0.002 1.414523 1.214587 1.033707 1.207469
+      0.002 1.414238 1.213586 1.032913 1.208486
+      0.002 1.414647 1.213003 1.032627 1.210272
+      0.002 1.415340 1.212563 1.033434 1.211646
+      0.002 1.412848 1.210808 1.030773 1.209847
+      0.002 1.412132 1.210982 1.029580 1.209018

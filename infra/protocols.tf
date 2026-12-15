@@ -1,7 +1,8 @@
 locals {
   # Must match discovery.data in azure.yaml: <container>/<prefix>/<namespace>/<version>/
-  protocol_container = "simulation-protocols"
-  protocol_path      = "${local.protocol_container}/experiments/lysozyme-water/v1/"
+  protocol_container  = "simulation-protocols"
+  protocol_path       = "${local.protocol_container}/experiments/lysozyme-water/v1/"
+  report_profile_path = "${local.protocol_container}/experiments/lysozyme-water-report/v1/"
 }
 
 resource "azapi_resource" "protocol_container" {
@@ -25,6 +26,24 @@ resource "azapi_resource" "protocol_asset" {
     properties = {
       description = "Reviewed GROMACS protocol v1 for lysozyme in water: MDP files, prepared structure and checksums."
       path        = local.protocol_path
+    }
+  }
+
+  depends_on = [azapi_resource.protocol_container]
+}
+
+# Versioned separately from the protocol, so a report change doesn't need a new protocol version.
+resource "azapi_resource" "report_profile_asset" {
+  type      = "Microsoft.Discovery/storageContainers/storageAssets@2026-06-01"
+  name      = "lysozyme-report-v1"
+  parent_id = azapi_resource.discovery_storage.id
+  location  = var.location
+  tags      = azurerm_resource_group.main.tags
+
+  body = {
+    properties = {
+      description = "Reviewed report profile v1 for lysozyme-in-water runs, read by the experiment-report tool."
+      path        = local.report_profile_path
     }
   }
 

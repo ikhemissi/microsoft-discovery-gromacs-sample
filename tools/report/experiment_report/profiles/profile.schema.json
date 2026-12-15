@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiment report profile",
+  "description": "Declares which run outputs an experiment report shows. Profiles are data: they never contain code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "experiment", "title", "limits"],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "relativeFile": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"},
+    "metric": {"type": "string", "pattern": "^(initial|final|mean|std|min|max|drift|mean_last_[1-9][0-9]?pct)$"},
+    "filePattern": {
+      "oneOf": [
+        {"type": "string", "pattern": "\\{stage\\}"},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "\\{stage\\}"}}
+      ]
+    }
+  },
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "extends": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Name of a base profile built into the engine, for example gromacs-md."},
+    "experiment": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "expect"],
+          "properties": {"file": {"$ref": "#/$defs/relativeFile"}, "expect": {"type": "string"}}
+        },
+        "checksums": {"type": "array", "items": {"$ref": "#/$defs/relativeFile"}},
+        "provenance": {"type": "array", "items": {"$ref": "#/$defs/relativeFile"}},
+        "required": {"type": "array", "items": {"$ref": "#/$defs/relativeFile"}}
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "file": {"$ref": "#/$defs/relativeFile"},
+          "format": {"enum": ["csv", "tsv"]},
+          "caption": {"type": "string"}
+        }
+      }
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "file": {"$ref": "#/$defs/relativeFile"},
+          "format": {"enum": ["xvg", "csv", "tsv"]},
+          "x": {"type": "string", "description": "x column name for csv and tsv files; defaults to the first column."},
+          "columns": {"type": "array", "items": {"type": "string"}},
+          "title": {"type": "string"},
+          "caption": {"type": "string"},
+          "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+          "chart": {"type": "boolean"}
+        }
+      }
+    },
+    "gromacs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stages": {
+          "oneOf": [
+            {"const": "auto"},
+            {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}
+          ]
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "log": {"$ref": "#/$defs/filePattern"},
+            "edr": {"$ref": "#/$defs/filePattern"},
+            "mdp": {"$ref": "#/$defs/filePattern"},
+            "preprocess": {"$ref": "#/$defs/filePattern"}
+          }
+        },
+        "energy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "terms": {"type": "array", "items": {"type": "string"}},
+            "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}}
+          }
+        }
+      }
+    },
+    "limits": {"type": "string", "minLength": 1},
+    "references": {"type": "array", "items": {"type": "string"}},
+    "knowledgeBase": {"type": "string"}
+  }
+}

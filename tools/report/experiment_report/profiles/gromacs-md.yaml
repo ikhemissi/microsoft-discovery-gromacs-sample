@@ -1,0 +1,23 @@
+# Base profile for GROMACS molecular dynamics runs. Experiment profiles extend it
+# with `extends: gromacs-md` and add their own series, tables and limits.
+schemaVersion: 1
+experiment: gromacs-md
+title: GROMACS molecular dynamics run
+gromacs:
+  # auto: every mdrun log in the run folder, ordered by start time.
+  stages: auto
+  # First existing file wins. Runners that keep grompp's -po output or its
+  # console output under other names override these patterns.
+  files:
+    log: "{stage}.log"
+    edr: "{stage}.edr"
+    mdp: ["{stage}-effective.mdp", "{stage}.mdp"]
+    preprocess: "{stage}-preprocess.log"
+  energy:
+    terms: [Potential, Temperature, Pressure, Density]
+    metrics: [mean, std, drift]
+limits: |
+  Values summarise the trajectories that were run, as written by GROMACS.
+  Short or unconverged runs do not establish equilibrium, convergence or
+  experimental properties. Interpret every value with the protocol's purpose,
+  duration and sampling in mind.

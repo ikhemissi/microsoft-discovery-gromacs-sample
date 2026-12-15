@@ -1,0 +1,22 @@
+schemaVersion: 1
+extends: gromacs-md
+experiment: fixture-gromacs
+title: GROMACS fixture run
+run:
+  status: {file: run-status.txt, expect: completed}
+  checksums: [run-SHA256SUMS]
+  provenance: [run-provenance.txt]
+  required: [backbone-rmsd.xvg]
+series:
+  - id: rmsd
+    file: backbone-rmsd.xvg
+    metrics: [initial, final, mean, drift]
+  - id: rg
+    file: radius-of-gyration.xvg
+    columns: [Rg]
+    metrics: [mean, drift]
+tables:
+  - id: protocol
+    file: protocol-summary.tsv
+references:
+  - "Example reference. https://doi.org/10.1000/example"

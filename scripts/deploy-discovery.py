@@ -95,8 +95,14 @@ def definitions(values, image):
     if agent["model"]["id"] != "{{CHAT-MODEL}}":
         raise ValueError("Expected the agent chat-model placeholder")
     tools = agent["discoveryExtensions"]["tools"]
-    if len(tools) != 1 or tools[0]["toolId"] != "{{gromacsToolId}}":
+    gromacs = [entry for entry in tools if entry["toolId"] == "{{gromacsToolId}}"]
+    if len(gromacs) != 1:
         raise ValueError("Expected exactly one GROMACS tool placeholder")
+    # This legacy script only deploys the GROMACS tool; azd deploys the others.
+    skipped = [entry["toolId"] for entry in tools if entry not in gromacs]
+    if skipped:
+        print(f"Skipping tool bindings this script does not deploy: {', '.join(skipped)}", file=sys.stderr)
+    tools = agent["discoveryExtensions"]["tools"] = gromacs
     agent["model"]["id"] = values["model"]
     tools[0]["toolId"] = tool_id
     if "{{" in json.dumps(agent):

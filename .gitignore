@@ -15,3 +15,4 @@ crash.*.log
 /tools/gromacs/results/
 __pycache__/
 /docs/tmp/
+*.egg-info/

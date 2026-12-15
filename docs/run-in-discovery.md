@@ -34,6 +34,8 @@ using this sample's runner instead of the upstream `gromacs_utils` library. It:
 - writes each attempt to a new output directory and never retries automatically;
 - reports success only with a completed runner status, passing output checksums
   and the expected result files;
+- renders reports of runs with the [report tool](reporting.md), stating numbers
+  only through computed values;
 - cites the knowledge base for scientific context.
 
 azd resolves the two placeholders at deployment:
@@ -42,9 +44,11 @@ azd resolves the two placeholders at deployment:
 | --- | --- |
 | `{{CHAT-MODEL}}` | The chat model deployment, from `DISCOVERY_CHAT_MODEL_DEPLOYMENT_NAME` |
 | `{{gromacsToolId}}` | Resource ID of the registered `lysozyme-water-cpu` tool |
+| `{{reportToolId}}` | Resource ID of the registered `experiment-report` tool |
 
-The agent binds one tool. The GPU tool needs the GPU image and a GPU node pool,
-which this deployment doesn't create.
+The agent binds two tools: the CPU simulation tool and the
+[report tool](reporting.md). The GPU tool needs the GPU image and a GPU node
+pool, which this deployment doesn't create.
 
 ## Knowledge base
 
@@ -98,6 +102,17 @@ Outputs land in the project's `discoveryoutputs` container. To run another
 protocol version, [publish it](../experiments/lysozyme-water/README.md#publishing-a-new-version)
 and attach the new asset; the tool and agent don't change.
 
+## Render a report
+
+Attach the `lysozyme-report-v1` asset to the conversation and ask the agent to
+render a report of the run. It runs the [experiment-report tool](reporting.md)
+twice, with a confirmation each time: once to analyse the run, once to build
+`report.html` and `report.pdf` with its findings. Upload the profile first:
+
+```bash
+azd discovery data upload lysozyme-water-report-profile --confirm
+```
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -106,3 +121,47 @@ and attach the new asset; the tool and agent don't change.
 | `PodFailure`: the requested command is not available | The tool command must start with the interpreter (`python3 ...`), as in the upstream tool. |
 | The agent can't find the protocol | Attach the `lysozyme-protocol-v1` asset to the conversation, and check that the upload verified it. |
 | The run reports `failed` | Read the stage log named in the error inside the run folder; never edit the MDPs to work around it. |
+| An agent reports that `GetResourceContext` timed out | This built-in tool runs in Discovery's service, not in this sample. Retry in a new conversation; if it keeps failing, collect the diagnostics below and include them in a support request. |
+
+## Diagnostics
+
+Discovery writes application logs to a Log Analytics workspace in the managed
+resource group of the workspace and of the supercomputer
+([observability](https://learn.microsoft.com/azure/microsoft-discovery/concept-observability)).
+
+| Logs | Table | What they show |
+| --- | --- | --- |
+| Workspace | `DiscoveryLogs_CL`, `DiscoveryCogLoopLogs_CL` | Agent invocations, tool calls and errors, with a `CorrelationId` per request |
+| Supercomputer | `DiscoveryToolLogs_CL`, `KubeEvents_CL`, `SystemContainerLogs_CL` | Tool container output, scheduling and mount errors |
+| Control plane | Azure activity log | Create, update and delete operations on Discovery resources |
+
+### Get a correlation ID
+
+Agents usually print one with a failure. Otherwise, in Discovery Studio, open
+the browser's developer tools, select the **Network** tab, repeat the action,
+and copy the `X-Ms-Correlation-Request-Id` response header of the failing
+request.
+
+### Read the logs
+
+These Log Analytics workspaces sit behind the network security perimeter that
+Discovery creates in each managed resource group, so queries from your
+machine are rejected unless the perimeter admits your address.
+[discovery-logs.sh](../scripts/discovery-logs.sh) adds a temporary inbound
+rule for your public IP, runs the queries, and removes the rule when it ends
+(after 15 minutes at most):
+
+```bash
+bash scripts/discovery-logs.sh <correlation-id>          # rows mentioning the ID, last day
+bash scripts/discovery-logs.sh --since 7d                 # errors and warnings, last week
+bash scripts/discovery-logs.sh --target supercomputer --since 2h
+```
+
+It first prints the row count of every table, which shows whether logs are
+being collected at all. It needs Reader on the managed resource groups, Log
+Analytics Reader on their workspaces and Network Contributor on their
+perimeters. The perimeter belongs to Discovery's managed infrastructure: the
+script only adds and removes its own rule, named `temp-logs-<timestamp>`.
+
+Include the correlation IDs, the time range and the script's output in any
+support request.

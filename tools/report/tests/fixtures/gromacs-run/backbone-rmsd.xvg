@@ -1,0 +1,39 @@
+# This file was created Fri Nov 13 08:39:44 2026
+# Created by:
+#               :-) GROMACS - gmx rms, 2025.2-Debian_2025.2_1 (-:
+# 
+# Executable:   /usr/bin/gmx
+# Data prefix:  /usr
+# Working dir:  /output/run
+# Command line:
+#   gmx rms -s md.tpr -f centered.xtc -o backbone-rmsd.xvg -tu ns
+# gmx rms is part of G R O M A C S:
+#
+# GRoups of Organic Molecules in ACtion for Science
+#
+@    title "RMSD"
+@    xaxis  label "Time (ns)"
+@    yaxis  label "RMSD (nm)"
+@TYPE xy
+@ subtitle "Backbone after lsq fit to Backbone"
+   0.0000000    0.0005054
+   0.0001000    0.0236878
+   0.0002000    0.0318350
+   0.0003000    0.0384567
+   0.0004000    0.0431384
+   0.0005000    0.0448192
+   0.0006000    0.0453926
+   0.0007000    0.0461209
+   0.0008000    0.0449255
+   0.0009000    0.0436371
+   0.0010000    0.0432677
+   0.0011000    0.0428566
+   0.0012000    0.0447762
+   0.0013000    0.0456112
+   0.0014000    0.0496584
+   0.0015000    0.0492969
+   0.0016000    0.0495232
+   0.0017000    0.0499257
+   0.0018000    0.0515866
+   0.0019000    0.0534021
+   0.0020000    0.0541026
