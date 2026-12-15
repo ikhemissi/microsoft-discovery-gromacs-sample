@@ -48,7 +48,7 @@ jobs:
         run: bash tools/gromacs/test.sh experiments/lysozyme-water/v1
 
   legacy-script:
-    name: Legacy deployment script
+    name: Scripts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -58,6 +58,11 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Test deploy-discovery.py
         run: uv run --no-project --with pytest --with-requirements scripts/requirements.txt python -m pytest -q scripts/test_deploy_discovery.py
+      - name: Lint discovery-logs.sh
+        run: |
+          shellcheck scripts/discovery-logs.sh
+          bash scripts/discovery-logs.sh --help > /dev/null
+          ! bash scripts/discovery-logs.sh "not a correlation id" 2>/dev/null
 
   report-tool:
     name: Report tool

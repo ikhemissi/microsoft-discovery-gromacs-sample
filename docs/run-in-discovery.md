@@ -121,3 +121,47 @@ azd discovery data upload lysozyme-water-report-profile --confirm
 | `PodFailure`: the requested command is not available | The tool command must start with the interpreter (`python3 ...`), as in the upstream tool. |
 | The agent can't find the protocol | Attach the `lysozyme-protocol-v1` asset to the conversation, and check that the upload verified it. |
 | The run reports `failed` | Read the stage log named in the error inside the run folder; never edit the MDPs to work around it. |
+| An agent reports that `GetResourceContext` timed out | This built-in tool runs in Discovery's service, not in this sample. Retry in a new conversation; if it keeps failing, collect the diagnostics below and include them in a support request. |
+
+## Diagnostics
+
+Discovery writes application logs to a Log Analytics workspace in the managed
+resource group of the workspace and of the supercomputer
+([observability](https://learn.microsoft.com/azure/microsoft-discovery/concept-observability)).
+
+| Logs | Table | What they show |
+| --- | --- | --- |
+| Workspace | `DiscoveryLogs_CL`, `DiscoveryCogLoopLogs_CL` | Agent invocations, tool calls and errors, with a `CorrelationId` per request |
+| Supercomputer | `DiscoveryToolLogs_CL`, `KubeEvents_CL`, `SystemContainerLogs_CL` | Tool container output, scheduling and mount errors |
+| Control plane | Azure activity log | Create, update and delete operations on Discovery resources |
+
+### Get a correlation ID
+
+Agents usually print one with a failure. Otherwise, in Discovery Studio, open
+the browser's developer tools, select the **Network** tab, repeat the action,
+and copy the `X-Ms-Correlation-Request-Id` response header of the failing
+request.
+
+### Read the logs
+
+These Log Analytics workspaces sit behind the network security perimeter that
+Discovery creates in each managed resource group, so queries from your
+machine are rejected unless the perimeter admits your address.
+[discovery-logs.sh](../scripts/discovery-logs.sh) adds a temporary inbound
+rule for your public IP, runs the queries, and removes the rule when it ends
+(after 15 minutes at most):
+
+```bash
+bash scripts/discovery-logs.sh <correlation-id>          # rows mentioning the ID, last day
+bash scripts/discovery-logs.sh --since 7d                 # errors and warnings, last week
+bash scripts/discovery-logs.sh --target supercomputer --since 2h
+```
+
+It first prints the row count of every table, which shows whether logs are
+being collected at all. It needs Reader on the managed resource groups, Log
+Analytics Reader on their workspaces and Network Contributor on their
+perimeters. The perimeter belongs to Discovery's managed infrastructure: the
+script only adds and removes its own rule, named `temp-logs-<timestamp>`.
+
+Include the correlation IDs, the time range and the script's output in any
+support request.

@@ -44,7 +44,7 @@ and Terraform state lives in Blob Storage with Entra authentication (no keys or 
 | [skills/](skills) | Copilot skill to render reports from the Discovery app |
 | [knowledge/](knowledge/lysozyme-water) | Research papers, [sources and licenses](knowledge/lysozyme-water/sources.txt) |
 | [docs/](docs) | Experiment, Discovery workflow and configuration guides |
-| [scripts/](scripts) | Legacy deployment script, kept for reference only |
+| [scripts/](scripts) | [Diagnostics](docs/run-in-discovery.md#diagnostics) script that reads Discovery's logs; legacy deployment script, kept for reference only |
 
 ## Quick start
 
